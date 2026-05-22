@@ -86,3 +86,17 @@ def init_repo(path: Path | None = None) -> Repository:
         encoding="utf-8",
     )
     return Repository(worktree=worktree, gitdir=gitdir)
+
+
+def load_config(repo: Repository) -> dict:
+    if not repo.config_path.exists():
+        return {"repositoryformatversion": 1}
+    data = json.loads(repo.config_path.read_text(encoding="utf-8"))
+    if not isinstance(data, dict):
+        raise ValueError("Invalid repository config: expected a JSON object")
+    data.setdefault("repositoryformatversion", 1)
+    return data
+
+
+def save_config(repo: Repository, config: dict) -> None:
+    repo.config_path.write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")

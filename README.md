@@ -14,6 +14,8 @@
 - `mygit diff`
 - `mygit diff --cached`
 - `mygit checkout <commit-id>`
+- `mygit remote add <name> <path>`
+- `mygit push <remote|path> [branch]`
 
 ## Project layout
 
@@ -177,6 +179,29 @@ flowchart TD
   H --> I[detach HEAD to commit id]
 ```
 
+`mygit remote add <name> <path>`:
+
+```mermaid
+flowchart TD
+  A["mygit remote add"] --> B["load .mygit/config"]
+  B --> C["set config.remotes[name] = absolute path"]
+  C --> D["write .mygit/config"]
+```
+
+`mygit push <remote|path> [branch]`:
+
+```mermaid
+flowchart TD
+  A["mygit push"] --> B["resolve remote to a directory"]
+  B --> C{remote has .mygit/?}
+  C -->|no| D["init remote .mygit/"]
+  C -->|yes| E[use existing remote]
+  D --> F["copy objects/ (missing only)"]
+  E --> F
+  F --> G["update refs/heads/<branch>"]
+  G --> H["set HEAD -> refs/heads/<branch>"]
+```
+
 ## Getting started
 
 Install an editable `mygit` script (recommended):
@@ -217,6 +242,27 @@ mygit log
 python3 -m pytest tests
 ```
 
+## Publishing (git push)
+
+`mygit` supports pushing to a remote on the local filesystem (a directory that will contain a `.mygit/`).
+
+```bash
+mkdir remote-repo
+mygit remote add origin ./remote-repo
+mygit push origin main
+```
+
+To publish this project to GitHub/GitLab, use Git:
+
+```bash
+git init
+git add .
+git commit -m "Initial commit"
+git branch -M main
+git remote add origin <repo-url>
+git push -u origin main
+```
+
 ## Current limitations
 
-This is intentionally local and educational. It does not support remotes, merging, rebasing, cloning, or full Git index/packfile behavior. `init` currently initializes the current directory rather than accepting a target path.
+This is intentionally local and educational. It does not support merging, rebasing, cloning, or full Git index/packfile behavior. Remotes are local-path only (no SSH/HTTP protocols). `init` currently initializes the current directory rather than accepting a target path.
